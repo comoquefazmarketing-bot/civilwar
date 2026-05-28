@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civil War Adventure - Epic Educational Game</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700&family=Luckiest+Guy&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <!-- Background Particles -->
+    <div class="particles-container" id="particlesContainer"></div>
+    
+    <!-- Auth Screen -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">
+                    <span class="logo-icon">⚔️</span>
+                    <h1>Civil War<br><span class="highlight">Adventure</span></h1>
+                </div>
+                <p class="auth-subtitle">Embark on an Epic Historical Journey</p>
+            </div>
+            
+            <form class="auth-form" id="authForm">
+                <div class="input-group">
+                    <label for="heroName">Enter Your Hero Name</label>
+                    <input 
+                        type="text" 
+                        id="heroName" 
+                        placeholder="Captain Lincoln, General Grant..." 
+                        minlength="3"
+                        required
+                        autocomplete="off"
+                    >
+                    <div class="input-decoration">
+                        <span class="star">⭐</span>
+                        <span class="star">⭐</span>
+                        <span class="star">⭐</span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary btn-large">
+                    <span>Begin Your Adventure</span>
+                    <span class="btn-icon">🗺️</span>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Explore 8+ Interactive Activities & Earn Epic Rewards!</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main App (hidden until authenticated) -->
+    <div class="app-container hidden" id="appContainer">
+        <!-- Fixed Header -->
+        <header class="main-header" id="mainHeader">
+            <div class="header-left">
+                <div class="logo-small">
+                    <span class="logo-icon">⚔️</span>
+                    <span class="logo-text">Civil War Adventure</span>
+                </div>
+            </div>
+            
+            <div class="header-center">
+                <div class="player-info">
+                    <span class="greeting">Welcome, <span id="playerNameDisplay" class="player-name">Hero</span>!</span>
+                    <div class="level-badge" id="levelBadge">
+                        <span class="level-icon">🥉</span>
+                        <span class="level-name">Bronze</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="score-display">
+                    <span class="score-label">Score:</span>
+                    <span class="score-value" id="totalScore">0</span>
+                </div>
+                <button class="icon-btn" id="soundToggle" title="Toggle Sound">
+                    <span class="sound-on">🔊</span>
+                    <span class="sound-off hidden">🔇</span>
+                </button>
+                <button class="icon-btn" id="leaderboardBtn" title="Leaderboard">
+                    🏆
+                </button>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-section">
+                    <h3>Your Progress</h3>
+                    <div class="circular-progress">
+                        <svg viewBox="0 0 120 120" class="progress-svg">
+                            <circle class="progress-bg" cx="60" cy="60" r="52"/>
+                            <circle class="progress-bar" id="overallProgress" cx="60" cy="60" r="52"/>
+                        </svg>
+                        <div class="progress-text">
+                            <span class="progress-value" id="completedCount">0/8</span>
+                            <span class="progress-label">Activities</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Next Reward</h3>
+                    <div class="reward-preview" id="nextReward">
+                        <div class="reward-icon">🥈</div>
+                        <div class="reward-info">
+                            <span class="reward-name">Silver Level</span>
+                            <span class="reward-progress">501 pts needed</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Mini Leaderboard</h3>
+                    <div class="mini-leaderboard" id="miniLeaderboard">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Your Badges</h3>
+                    <div class="badges-container" id="badgesContainer">
+                        <div class="badge-lock">🔒</div>
+                        <span class="badge-hint">Complete activities to unlock badges!</span>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- Activities Grid -->
+            <section class="activities-section">
+                <h2 class="section-title">Choose Your Adventure</h2>
+                <div class="activities-grid" id="activitiesGrid">
+                    <!-- Activity Cards (populated by JS) -->
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Activity Modal -->
+    <div class="modal-overlay hidden" id="activityModal">
+        <div class="modal-content activity-modal">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <div class="modal-header">
+                <h2 id="activityTitle">Activity Title</h2>
+                <div class="activity-meta">
+                    <span class="difficulty" id="activityDifficulty">⭐⭐⭐</span>
+                    <span class="max-score" id="activityMaxScore">Max: 500 pts</span>
+                </div>
+            </div>
+            <div class="modal-body" id="activityContent">
+                <!-- Activity content loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Leaderboard Modal -->
+    <div class="modal-overlay hidden" id="leaderboardModal">
+        <div class="modal-content leaderboard-modal">
+            <button class="modal-close" id="leaderboardClose">&times;</button>
+            <div class="modal-header">
+                <h2>🏆 Hall of Heroes</h2>
+                <div class="leaderboard-filters">
+                    <button class="filter-btn active" data-filter="all">All Time</button>
+                    <button class="filter-btn" data-filter="week">This Week</button>
+                    <button class="filter-btn" data-filter="today">Today</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="leaderboard-list" id="leaderboardList">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Level Up Modal -->
+    <div class="modal-overlay hidden" id="levelUpModal">
+        <div class="modal-content levelup-modal">
+            <div class="levelup-animation">
+                <div class="medal-large" id="levelUpMedal">🥇</div>
+                <div class="levelup-text">
+                    <h2>LEVEL UP!</h2>
+                    <p>You're now a <span id="newLevelName" class="highlight">Gold</span> Hero!</p>
+                </div>
+                <div class="levelup-particles" id="levelUpParticles"></div>
+            </div>
+            <button class="btn-primary" id="levelUpContinue">Continue Adventure</button>
+        </div>
+    </div>
+    
+    <!-- Certificate Modal -->
+    <div class="modal-overlay hidden" id="certificateModal">
+        <div class="modal-content certificate-modal">
+            <button class="modal-close" id="certificateClose">&times;</button>
+            <div class="certificate" id="certificate">
+                <div class="certificate-border">
+                    <div class="certificate-header">
+                        <h1>Certificate of Achievement</h1>
+                        <p class="subtitle">Civil War Adventure</p>
+                    </div>
+                    <div class="certificate-body">
+                        <p>This certifies that</p>
+                        <h2 class="cert-name" id="certPlayerName">Hero Name</h2>
+                        <p>has successfully completed all activities and demonstrated exceptional knowledge of the American Civil War</p>
+                        <div class="cert-stats">
+                            <div class="stat">
+                                <span class="stat-value" id="certScore">0</span>
+                                <span class="stat-label">Final Score</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="certLevel">Bronze</span>
+                                <span class="stat-label">Level Achieved</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="certDate">-</span>
+                                <span class="stat-label">Date Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="certificate-footer">
+                        <div class="signature">
+                            <div class="signature-line">General U.S. Grant</div>
+                            <p>Commanding General</p>
+                        </div>
+                        <div class="seal">
+                            <div class="seal-inner">APPROVED</div>
+                        </div>
+                        <div class="signature">
+                            <div class="signature-line">President A. Lincoln</div>
+                            <p>16th President</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="certificate-actions">
+                <button class="btn-primary" id="downloadCert">📥 Download PDF</button>
+                <button class="btn-secondary" id="printCert">🖨️ Print</button>
+                <button class="btn-secondary" id="shareCert">📤 Share</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/scoreManager.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/activities/maze.js"></script>
+    <script src="js/activities/wordSearch.js"></script>
+    <script src="js/activities/wordScramble.js"></script>
+    <script src="js/activities/memory.js"></script>
+    <script src="js/activities/connectDots.js"></script>
+    <script src="js/activities/trivia.js"></script>
+    <script src="js/activities/coloring.js"></script>
+    <script src="js/activities/matching.js"></script>
+    <script src="js/gameLogic.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
